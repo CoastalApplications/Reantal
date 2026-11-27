@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Applications Admin</title>
+<style>
+  :root { --bg:#eef3fb; --surface:#fff; --alt:#f8fbff; --line:#d7e3f5; --text:#142744; --muted:#536784; --primary:#2357ff; --primary-deep:#1b45cc; --success:#148a4a; --danger:#c62828; --warn:#b26a00; --shadow:0 10px 26px rgba(24,50,97,.1); }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial,Helvetica,sans-serif; background:var(--bg); color:var(--text); }
+  header { background:linear-gradient(135deg,#16366b,#0d1f3d); color:#fff; padding:14px 22px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:1.15rem; }
+  main { max-width:1180px; margin:20px auto 60px; padding:0 16px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); }
+  button { font:inherit; cursor:pointer; border-radius:9px; border:1px solid var(--line); background:#fff; color:var(--text); padding:8px 14px; }
+  button:hover { border-color:var(--primary); }
+  button.primary { background:var(--primary); border-color:var(--primary); color:#fff; }
+  button.primary:hover { background:var(--primary-deep); }
+  button.danger { color:var(--danger); border-color:#efc3c3; }
+  button:disabled { opacity:.55; cursor:default; }
+  input, select, textarea { font:inherit; padding:9px 11px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--text); width:100%; }
+  label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:5px; }
+  .login { max-width:380px; margin:12vh auto; padding:26px; }
+  .login h2 { margin-top:0; }
+  .field { margin-bottom:14px; }
+  .msg { padding:10px 12px; border-radius:9px; font-size:.9rem; margin:10px 0; display:none; }
+  .msg.err { display:block; background:#fdecec; color:var(--danger); border:1px solid #f3c2c2; }
+  .msg.ok { display:block; background:#e6f6ec; color:var(--success); border:1px solid #bfe3cd; }
+  .toolbar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .toolbar input { flex:1 1 240px; width:auto; }
+  .toolbar select { width:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--line); font-size:.92rem; }
+  th { background:var(--alt); color:var(--muted); font-weight:600; font-size:.8rem; text-transform:uppercase; letter-spacing:.4px; }
+  tr.row { cursor:pointer; }
+  tr.row:hover td { background:var(--alt); }
+  .table-wrap { overflow-x:auto; }
+  .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:.78rem; font-weight:600; background:#e8eefc; color:var(--primary); }
+  .pill.in_review { background:#fff3dc; color:var(--warn); }
+  .pill.approved { background:#e6f6ec; color:var(--success); }
+  .pill.declined { background:#fdecec; color:var(--danger); }
+  .pill.archived { background:#eceff3; color:var(--muted); }
+  .detail { padding:22px; }
+  .detail-head { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:flex-start; margin-bottom:16px; }
+  .detail-head h2 { margin:0 0 4px; }
+  .muted { color:var(--muted); font-size:.9rem; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .section { border:1px solid var(--line); border-radius:12px; margin-bottom:14px; overflow:hidden; }
+  .section h3 { margin:0; padding:10px 14px; background:var(--alt); font-size:.95rem; border-bottom:1px solid var(--line); }
+  .kv { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); }
+  .kv div { padding:10px 14px; border-bottom:1px solid var(--line); }
+  .kv small { display:block; color:var(--muted); font-size:.76rem; margin-bottom:2px; }
+  .kv span { word-break:break-word; }
+  .files { list-style:none; margin:0; padding:0; }
+  .files li { display:flex; justify-content:space-between; gap:10px; align-items:center; padding:9px 14px; border-bottom:1px solid var(--line); }
+  .files li:last-child { border-bottom:0; }
+  .grid2 { display:grid; grid-template-columns:1fr 2fr; gap:12px; padding:14px; }
+  @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  .hidden { display:none !important; }
+  .group-note { background:#fff8e5; border:1px solid #f1dfa6; border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:.9rem; }
+  .group-note a { color:var(--primary); cursor:pointer; text-decoration:underline; margin-right:10px; }
+  @media print {
+    header, .actions, .toolbar, .no-print, .files button { display:none !important; }
+    body { background:#fff; } .card { box-shadow:none; border:0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Applications Admin</h1>
+  <div id="whoami" class="hidden"><span id="whoEmail" class="muted" style="color:#c2d2ef"></span> <button id="logoutBtn">Log out</button></div>
+</header>
+
+<main>
+  <!-- Not configured -->
+  <section id="notConfigured" class="card login hidden">
+    <h2>Not connected yet</h2>
+    <p class="muted">Open <strong>admin.html</strong> in a text editor and fill in <code>SUPABASE_URL</code> and <code>SUPABASE_KEY</code> at the top of the script. See SETUP-GUIDE.md.</p>
+  </section>
+
+  <!-- Login -->
+  <section id="loginView" class="card login hidden">
+    <h2>Admin login</h2>
+    <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username"></div>
+    <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password"></div>
+    <button id="loginBtn" class="primary" style="width:100%">Log in</button>
+    <div id="loginMsg" class="msg"></div>
+  </section>
+
+  <!-- List -->
+  <section id="listView" class="hidden">
+    <div class="toolbar">
+      <input id="searchBox" placeholder="Search name, email, phone, property or reference...">
+      <select id="statusFilter">
+        <option value="">All statuses</option>
+        <option value="new">New</option>
+        <option value="in_review">In review</option>
+        <option value="approved">Approved</option>
+        <option value="declined">Declined</option>
+        <option value="archived">Archived</option>
+      </select>
+      <select id="propertyFilter"><option value="">All properties</option></select>
+      <button id="refreshBtn">Refresh</button>
+    </div>
+    <div id="listMsg" class="msg"></div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Received</th><th>Applicant</th><th>Contact</th><th>Property</th><th>Status</th></tr></thead>
+        <tbody id="listBody"></tbody>
+      </table>
+    </div>
+    <p id="countNote" class="muted"></p>
+  </section>
+
+  <!-- Detail -->
+  <section id="detailView" class="hidden">
+    <p class="no-print"><button id="backBtn">&larr; All applications</button></p>
+    <div class="card detail" id="detailCard"></div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+  // ===== BACKEND SETTINGS (same two values as index.html) =====
+  const SUPABASE_URL = "https://mekucydlhxvkbgohffoq.supabase.co";
+  const SUPABASE_KEY = "sb_publishable__MAcxmfguS2oRVjhAmMClA_pkY17nWP";   // anon / publishable key only
+  const BUCKET = "application-docs";
+
+  const SECTIONS = [
+    ["Property", [["Property ID","property"],["Property address","propertyAddress"]]],
+    ["Applicant details", [["Full name","fullName"],["Email","email"],["Phone","phone"],["Current address","currentAddress"],["Previous address","previousAddress"],["Preferred move-in date","moveInDate"],["Preferred lease duration","leaseDuration"],["Pets","pets"]]],
+    ["Personal statement", [["Statement","personalStatement"]]],
+    ["Employment details", [["Occupation","occupation"],["Employment type","employmentType"],["Weekly income (after tax)","weeklyIncome"]]],
+    ["Declaration", [["Declaration accepted","consent"],["Submitted at (applicant device)","submittedAt"]]]
+  ];
+  const FILE_LABELS = {
+    licence:"Drivers licence (front and back)", passport:"Passport", medicare:"Medicare card",
+    bankStatement:"Bank statements (past 3 months)", payslips:"Payslips", additional:"Additional documents"
+  };
+  const STATUS_LABELS = { new:"New", in_review:"In review", approved:"Approved", declined:"Declined", archived:"Archived" };
+
+  const $ = id => document.getElementById(id);
+  let session = null;       // { access_token, refresh_token, expires_at, email }
+  let applications = [];
+  let currentId = null;
+
+  function configured() {
+    return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SUPABASE_URL) && SUPABASE_KEY && !SUPABASE_KEY.startsWith("REPLACE_");
+  }
+  function show(viewId) {
+    ["notConfigured","loginView","listView","detailView"].forEach(id => $(id).classList.toggle("hidden", id !== viewId));
+    $("whoami").classList.toggle("hidden", !session);
+  }
+  function setMsg(el, text, kind) {
+    el.textContent = text || "";
+    el.className = "msg" + (text ? (kind === "ok" ? " ok" : " err") : "");
+  }
+  function fmtDate(iso) { return new Date(iso).toLocaleString("en-AU", { dateStyle:"medium", timeStyle:"short" }); }
+  function clean(v) { return v === undefined || v === null || String(v).trim() === "" ? "-" : String(v); }
+  function safeName(v) { return String(v || "applicant").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") || "applicant"; }
+
+  // ---------- Auth ----------
+  function saveSession() { try { sessionStorage.setItem("adminSession", JSON.stringify(session)); } catch (e) {} }
+  function loadSession() { try { const raw = sessionStorage.getItem("adminSession"); session = raw ? JSON.parse(raw) : null; } catch (e) { session = null; } }
+  function clearSession() { session = null; try { sessionStorage.removeItem("adminSession"); } catch (e) {} }
+
+  async function authRequest(grant, body) {
+    const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=" + grant, {
+      method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body)
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.access_token) throw new Error(json.error_description || json.msg || "Login failed");
+    session = {
+      access_token: json.access_token, refresh_token: json.refresh_token,
+      expires_at: Date.now() + (json.expires_in || 3600) * 1000,
+      email: (json.user && json.user.email) || (session && session.email) || ""
+    };
+    saveSession();
+  }
+
+  async function token() {
+    if (!session) throw new Error("Not logged in");
+    if (Date.now() > session.expires_at - 60000) {
+      try { await authRequest("refresh_token", { refresh_token: session.refresh_token }); }
+      catch (e) { logout(); throw new Error("Session expired - please log in again."); }
+    }
+    return session.access_token;
+  }
+  async function authHeaders(extra) {
+    return Object.assign({ apikey: SUPABASE_KEY, Authorization: "Bearer " + await token() }, extra || {});
+  }
+  function logout() { clearSession(); applications = []; $("whoEmail").textContent = ""; show("loginView"); }
+
+  // ---------- Data ----------
+  async function loadApplications() {
+    setMsg($("listMsg"), "");
+    $("listBody").innerHTML = '<tr><td colspan="5" class="muted">Loading...</td></tr>';
+    try {
+      const res = await fetch(SUPABASE_URL + "/rest/v1/applications?select=*&order=created_at.desc&limit=1000", { headers: await authHeaders() });
+      if (!res.ok) throw new Error(res.status === 401 || res.status === 403 ? "You are logged in but not allowed to view applications. Check the admin email in the setup script." : "Could not load applications (" + res.status + ").");
+      applications = await res.json();
+      const sel = $("propertyFilter"), keep = sel.value;
+      sel.innerHTML = '<option value="">All properties</option>';
+      Array.from(new Set(applications.map(a => a.property_ref).filter(Boolean))).sort().forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = "Property " + v; sel.appendChild(o); });
+      sel.value = keep;
+      renderList();
+    } catch (e) {
+      $("listBody").innerHTML = "";
+      setMsg($("listMsg"), e.message);
+    }
+  }
+
+  function renderList() {
+    const q = $("searchBox").value.trim().toLowerCase();
+    const st = $("statusFilter").value;
+    const rows = applications.filter(a => {
+      if (st && a.status !== st) return false;
+      if ($("propertyFilter").value && a.property_ref !== $("propertyFilter").value) return false;
+      if (!q) return true;
+      return [a.applicant_name, a.email, a.phone, a.application_ref, a.property_ref].some(v => String(v || "").toLowerCase().includes(q));
+    });
+    const body = $("listBody");
+    body.innerHTML = "";
+    rows.forEach(a => {
+      const tr = document.createElement("tr");
+      tr.className = "row";
+      const cells = [fmtDate(a.created_at), (a.applicant_name || "Unnamed") + "\n" + a.application_ref, (a.email || "-") + "\n" + (a.phone || ""), a.property_ref || "-"];
+      cells.forEach((text, i) => {
+        const td = document.createElement("td");
+        const parts = String(text).split("\n");
+        if (i === 1) { const b = document.createElement("strong"); b.textContent = parts[0]; td.appendChild(b); const sm = document.createElement("div"); sm.className = "muted"; sm.textContent = parts[1]; td.appendChild(sm); }
+        else if (i === 2) { td.textContent = parts[0]; const sm = document.createElement("div"); sm.className = "muted"; sm.textContent = parts[1] || ""; td.appendChild(sm); }
+        else td.textContent = text;
+        tr.appendChild(td);
+      });
+      const tdS = document.createElement("td");
+      const pill = document.createElement("span");
+      pill.className = "pill " + a.status; pill.textContent = STATUS_LABELS[a.status] || a.status;
+      tdS.appendChild(pill); tr.appendChild(tdS);
+      tr.addEventListener("click", () => openDetail(a.id));
+      body.appendChild(tr);
+    });
+    if (!rows.length) body.innerHTML = '<tr><td colspan="5" class="muted">No applications found.</td></tr>';
+    $("countNote").textContent = applications.length ? rows.length + " of " + applications.length + " applications shown" : "No applications yet. If you have submitted a test and it is missing here, check that the admin email in the setup script matches the email you logged in with.";
+  }
+
+  // ---------- Detail ----------
+  function openDetail(id) {
+    currentId = id;
+    const a = applications.find(x => x.id === id);
+    if (!a) return;
+    const card = $("detailCard");
+    card.innerHTML = "";
+    const d = a.data || {};
+
+    const head = document.createElement("div"); head.className = "detail-head";
+    const left = document.createElement("div");
+    const h2 = document.createElement("h2"); h2.textContent = a.applicant_name || "Unnamed applicant";
+    const sub = document.createElement("div"); sub.className = "muted";
+    sub.textContent = a.application_ref + "  |  Property " + (a.property_ref || "-") + "  |  Received " + fmtDate(a.created_at);
+    left.append(h2, sub);
+    const actions = document.createElement("div"); actions.className = "actions";
+    const zipBtn = mkBtn("Download folder (.zip)", "primary", () => downloadZip(a, zipBtn));
+    const printBtn = mkBtn("Print / save as PDF", "", () => window.print());
+    const delBtn = mkBtn("Delete", "danger", () => deleteApplication(a, delBtn));
+    actions.append(zipBtn, printBtn, delBtn);
+    head.append(left, actions);
+    card.appendChild(head);
+
+    // Status + notes
+    const sec = document.createElement("div"); sec.className = "section no-print";
+    const sh = document.createElement("h3"); sh.textContent = "Assessment"; sec.appendChild(sh);
+    const g = document.createElement("div"); g.className = "grid2";
+    const f1 = document.createElement("div");
+    const l1 = document.createElement("label"); l1.textContent = "Status";
+    const sel = document.createElement("select");
+    Object.entries(STATUS_LABELS).forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; if (v === a.status) o.selected = true; sel.appendChild(o); });
+    f1.append(l1, sel);
+    const f2 = document.createElement("div");
+    const l2 = document.createElement("label"); l2.textContent = "Internal notes (never shown to applicants)";
+    const ta = document.createElement("textarea"); ta.rows = 3; ta.value = a.admin_notes || "";
+    f2.append(l2, ta);
+    g.append(f1, f2); sec.appendChild(g);
+    const saveRow = document.createElement("div"); saveRow.style.cssText = "padding:0 14px 14px";
+    const saveBtn = mkBtn("Save", "primary", async () => {
+      saveBtn.disabled = true;
+      try {
+        await patchApplication(a.id, { status: sel.value, admin_notes: ta.value.trim() || null });
+        a.status = sel.value; a.admin_notes = ta.value.trim() || null;
+        msg.textContent = "Saved."; msg.className = "msg ok";
+      } catch (e) { msg.textContent = e.message; msg.className = "msg err"; }
+      saveBtn.disabled = false;
+    });
+    const msg = document.createElement("div"); msg.className = "msg";
+    saveRow.append(saveBtn, msg); sec.appendChild(saveRow);
+    card.appendChild(sec);
+
+    // Data sections
+    SECTIONS.forEach(([title, fields]) => {
+      const s = document.createElement("div"); s.className = "section";
+      const t = document.createElement("h3"); t.textContent = title; s.appendChild(t);
+      const kv = document.createElement("div"); kv.className = "kv";
+      fields.forEach(([label, key]) => {
+        const cell = document.createElement("div");
+        const sm = document.createElement("small"); sm.textContent = label;
+        const sp = document.createElement("span"); sp.textContent = clean(d[key]);
+        cell.append(sm, sp); kv.appendChild(cell);
+      });
+      s.appendChild(kv); card.appendChild(s);
+    });
+
+    // Files
+    const fs = document.createElement("div"); fs.className = "section";
+    const fh = document.createElement("h3"); fh.textContent = "Uploaded documents"; fs.appendChild(fh);
+    const ul = document.createElement("ul"); ul.className = "files";
+    let count = 0;
+    Object.entries(a.files || {}).forEach(([field, list]) => {
+      (list || []).forEach(file => {
+        count++;
+        const li = document.createElement("li");
+        const label = document.createElement("span");
+        label.textContent = (FILE_LABELS[field] || field) + " - " + file.name + " (" + (file.size / 1048576).toFixed(2) + " MB)";
+        const b = mkBtn("Download", "", () => downloadSingle(file, b));
+        li.append(label, b); ul.appendChild(li);
+      });
+    });
+    if (!count) { const li = document.createElement("li"); li.className = "muted"; li.textContent = "No documents."; ul.appendChild(li); }
+    fs.appendChild(ul); card.appendChild(fs);
+
+    show("detailView");
+    window.scrollTo({ top: 0 });
+  }
+
+  function mkBtn(text, cls, handler) {
+    const b = document.createElement("button"); b.textContent = text; if (cls) b.className = cls;
+    b.addEventListener("click", handler); return b;
+  }
+
+  async function patchApplication(id, fields) {
+    const res = await fetch(SUPABASE_URL + "/rest/v1/applications?id=eq." + encodeURIComponent(id), {
+      method: "PATCH", headers: await authHeaders({ "Content-Type": "application/json", Prefer: "return=minimal" }), body: JSON.stringify(fields)
+    });
+    if (!res.ok) throw new Error("Could not save (" + res.status + ").");
+  }
+
+  // ---------- Files ----------
+  async function fetchFileBlob(file) {
+    const url = SUPABASE_URL + "/storage/v1/object/authenticated/" + BUCKET + "/" + file.path.split("/").map(encodeURIComponent).join("/");
+    const res = await fetch(url, { headers: await authHeaders() });
+    if (!res.ok) throw new Error("Could not fetch " + file.name + " (" + res.status + ")");
+    return res.blob();
+  }
+  function saveBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  async function downloadSingle(file, btn) {
+    const old = btn.textContent; btn.disabled = true; btn.textContent = "...";
+    try { saveBlob(await fetchFileBlob(file), file.name); }
+    catch (e) { alert(e.message); }
+    btn.disabled = false; btn.textContent = old;
+  }
+
+  function summaryText(a) {
+    const d = a.data || {};
+    const lines = ["APPLICATION " + a.application_ref, "Received: " + fmtDate(a.created_at), "Status: " + (STATUS_LABELS[a.status] || a.status), "Property: " + (a.property_ref || "-"), ""];
+    SECTIONS.forEach(([title, fields]) => {
+      lines.push("== " + title.toUpperCase() + " ==");
+      fields.forEach(([label, key]) => lines.push(label + ": " + clean(d[key])));
+      lines.push("");
+    });
+    if (a.admin_notes) lines.push("== INTERNAL NOTES ==", a.admin_notes, "");
+    return lines.join("\r\n");
+  }
+
+  async function downloadZip(a, btn) {
+    if (typeof JSZip === "undefined") { alert("The zip library could not load. Check your internet connection and refresh."); return; }
+    const old = btn.textContent; btn.disabled = true;
+    try {
+      const folder = safeName((a.property_ref || "property") + "_" + (a.applicant_name || "applicant")) + "_" + a.application_ref;
+      const zip = new JSZip();
+      const root = zip.folder(folder);
+      root.file("application_summary.txt", summaryText(a));
+      const all = [];
+      Object.entries(a.files || {}).forEach(([field, list]) => (list || []).forEach(f => all.push({ field, f })));
+      for (let i = 0; i < all.length; i++) {
+        btn.textContent = "Adding file " + (i + 1) + " of " + all.length + "...";
+        const { field, f } = all[i];
+        root.folder(safeName(FILE_LABELS[field] || field)).file((f.path.split("/").pop()), await fetchFileBlob(f));
+      }
+      btn.textContent = "Building zip...";
+      saveBlob(await zip.generateAsync({ type: "blob" }), folder + ".zip");
+    } catch (e) { alert(e.message); }
+    btn.disabled = false; btn.textContent = old;
+  }
+
+  async function deleteApplication(a, btn) {
+    if (!confirm("Permanently delete " + (a.applicant_name || a.application_ref) + " and all their documents? This cannot be undone.")) return;
+    btn.disabled = true;
+    try {
+      const paths = [];
+      Object.values(a.files || {}).forEach(list => (list || []).forEach(f => paths.push(f.path)));
+      if (paths.length) {
+        const res = await fetch(SUPABASE_URL + "/storage/v1/object/" + BUCKET, { method: "DELETE", headers: await authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify({ prefixes: paths }) });
+        if (!res.ok) throw new Error("Could not delete documents (" + res.status + "). Nothing was removed.");
+      }
+      const del = await fetch(SUPABASE_URL + "/rest/v1/applications?id=eq." + encodeURIComponent(a.id), { method: "DELETE", headers: await authHeaders() });
+      if (!del.ok) throw new Error("Documents were removed but the record could not be deleted (" + del.status + ").");
+      applications = applications.filter(x => x.id !== a.id);
+      renderList(); show("listView");
+    } catch (e) { alert(e.message); btn.disabled = false; }
+  }
+
+  // ---------- Wiring ----------
+  async function doLogin() {
+    const email = $("loginEmail").value.trim(), password = $("loginPassword").value;
+    if (!email || !password) { setMsg($("loginMsg"), "Enter your email and password."); return; }
+    $("loginBtn").disabled = true; setMsg($("loginMsg"), "");
+    try {
+      await authRequest("password", { email, password });
+      session.email = email; saveSession();
+      $("loginPassword").value = "";
+      enterApp();
+    } catch (e) { setMsg($("loginMsg"), e.message === "Invalid login credentials" ? "Incorrect email or password." : e.message); }
+    $("loginBtn").disabled = false;
+  }
+  function enterApp() {
+    $("whoEmail").textContent = session.email || "";
+    show("listView");
+    loadApplications();
+  }
+
+  $("loginBtn").addEventListener("click", doLogin);
+  $("loginPassword").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+  $("logoutBtn").addEventListener("click", logout);
+  $("refreshBtn").addEventListener("click", loadApplications);
+  $("searchBox").addEventListener("input", renderList);
+  $("statusFilter").addEventListener("change", renderList);
+  $("propertyFilter").addEventListener("change", renderList);
+  $("backBtn").addEventListener("click", () => { show("listView"); });
+
+  (function init() {
+    if (!configured()) { show("notConfigured"); return; }
+    loadSession();
+    if (session) enterApp(); else show("loginView");
+  })();
+</script>
+</body>
+</html>
